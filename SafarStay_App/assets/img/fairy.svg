@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky5" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="60%" stop-color="#1e40af"/>
+      <stop offset="100%" stop-color="#93c5fd"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky5)"/>
+  <circle cx="150" cy="90" r="3" fill="#ffffff"/><circle cx="260" cy="60" r="2.5" fill="#ffffff"/>
+  <circle cx="480" cy="80" r="3" fill="#ffffff"/><circle cx="670" cy="70" r="2.5" fill="#ffffff"/>
+  <polygon points="80,385 380,75 680,385" fill="#475569"/>
+  <polygon points="380,75 460,165 390,150 340,170 300,160" fill="#ffffff"/>
+  <rect y="370" width="800" height="130" fill="#15803d"/>
+  <polygon points="210,370 280,295 350,370" fill="#92400e" stroke="#fef3c7" stroke-width="3"/>
+  <polygon points="410,370 480,295 550,370" fill="#92400e" stroke="#fef3c7" stroke-width="3"/>
+  <circle cx="380" cy="365" r="16" fill="#f97316"/>
+  <circle cx="380" cy="360" r="9" fill="#fde047"/>
+  <text x="40" y="60" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#ffffff">Fairy Meadows • Nanga Parbat Base</text>
+</svg>

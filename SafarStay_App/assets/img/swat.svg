@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#065f46"/>
+      <stop offset="60%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#d1fae5"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky3)"/>
+  <polygon points="0,390 190,170 390,390" fill="#14532d"/>
+  <polygon points="280,390 520,130 760,390" fill="#166534"/>
+  <polygon points="520,130 570,190 520,180 475,195" fill="#ecfdf5"/>
+  <rect y="370" width="800" height="130" fill="#15803d"/>
+  <polygon points="90,370 120,275 150,370" fill="#052e16"/>
+  <polygon points="145,370 175,260 205,370" fill="#064e3b"/>
+  <polygon points="640,370 675,265 710,370" fill="#052e16"/>
+  <rect x="270" y="280" width="260" height="105" rx="10" fill="#fefce8" stroke="#365314" stroke-width="4"/>
+  <polygon points="250,285 400,215 550,285" fill="#b45309"/>
+  <rect x="305" y="315" width="46" height="40" rx="4" fill="#fde047" stroke="#365314" stroke-width="2"/>
+  <rect x="378" y="320" width="44" height="65" rx="4" fill="#78350f"/>
+  <rect x="448" y="315" width="46" height="40" rx="4" fill="#fde047" stroke="#365314" stroke-width="2"/>
+  <text x="40" y="60" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#ffffff">Swat &amp; Kalam • Pine Forest Lodge</text>
+</svg>

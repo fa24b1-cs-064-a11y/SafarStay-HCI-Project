@@ -1,0 +1,9 @@
+{
+  "name": "SafarStay Mobile — Northern Pakistan Hotels",
+  "short_name": "SafarStay",
+  "start_url": "./index.html#onboarding",
+  "display": "standalone",
+  "background_color": "#0f5132",
+  "theme_color": "#0f5132",
+  "description": "Mobile hotel room booking & digital check-in pass for Northern Pakistan."
+}

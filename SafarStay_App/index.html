@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SafarStay Mobile App — Northern Pakistan Hotels</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f5132" />
+  <link rel="stylesheet" href="assets/css/mobile.css" />
+</head>
+<body>
+  <div class="desktop-toolbar">
+    <span><strong>SafarStay Mobile PWA</strong> (12 Screens)</span>
+    <button type="button" id="toggle-frame-btn">Toggle Fullscreen</button>
+  </div>
+
+  <div class="phone-shell" role="application" aria-label="SafarStay Mobile Application">
+    <div class="status-bar">
+      <span>9:41</span>
+      <span class="notch" aria-hidden="true"></span>
+      <span>5G 100%</span>
+    </div>
+
+    <main class="app-viewport" id="app-viewport"></main>
+    <div id="sticky-slot"></div>
+
+    <nav class="bottom-nav" id="bottom-nav" aria-label="Mobile Navigation">
+      <button class="tab-btn" data-tab="home"><span class="tab-icon">⌂</span><span>Home</span></button>
+      <button class="tab-btn" data-tab="explore"><span class="tab-icon">⌕</span><span>Explore</span></button>
+      <button class="tab-btn" data-tab="saved"><span class="tab-icon">♡</span><span>Saved</span></button>
+      <button class="tab-btn" data-tab="trips"><span class="tab-icon">🧳</span><span>Trips</span></button>
+      <button class="tab-btn" data-tab="profile"><span class="tab-icon">☺</span><span>Profile</span></button>
+    </nav>
+
+    <div class="toast" id="app-toast" role="status" aria-live="polite"></div>
+
+    <div class="sheet-backdrop" id="sheet-backdrop">
+      <div class="sheet" id="sheet-content"></div>
+    </div>
+  </div>
+
+  <script src="assets/js/mobile-app.js"></script>
+</body>
+</html>

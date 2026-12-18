@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0f4c5c"/>
+      <stop offset="60%" stop-color="#2a9d8f"/>
+      <stop offset="100%" stop-color="#e9c46a"/>
+    </linearGradient>
+    <linearGradient id="mtn1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#f8fafc"/>
+      <stop offset="35%" stop-color="#64748b"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky1)"/>
+  <circle cx="650" cy="110" r="45" fill="#fde68a" opacity="0.85"/>
+  <polygon points="0,420 180,150 360,420" fill="#334155"/>
+  <polygon points="180,150 230,225 180,210 140,225" fill="#f8fafc"/>
+  <polygon points="220,420 450,95 690,420" fill="url(#mtn1)"/>
+  <polygon points="450,95 515,185 465,170 430,195 390,180" fill="#ffffff"/>
+  <polygon points="520,420 710,190 800,320 800,420" fill="#1e293b"/>
+  <rect y="395" width="800" height="105" fill="#0f5132"/>
+  <rect x="110" y="310" width="210" height="100" rx="8" fill="#fef3c7" stroke="#78350f" stroke-width="4"/>
+  <polygon points="95,315 215,245 335,315" fill="#7c2d12"/>
+  <rect x="135" y="340" width="38" height="35" rx="4" fill="#fde047" stroke="#78350f" stroke-width="3"/>
+  <rect x="195" y="345" width="38" height="65" rx="4" fill="#78350f"/>
+  <rect x="255" y="340" width="38" height="35" rx="4" fill="#fde047" stroke="#78350f" stroke-width="3"/>
+  <text x="40" y="60" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#ffffff" opacity="0.9">Hunza Valley • Rakaposhi View</text>
+</svg>
