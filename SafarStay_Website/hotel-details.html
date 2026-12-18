@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hotel Details — SafarStay</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="container" style="padding:24px 20px 48px;">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a> <span>/</span>
+      <a href="explore.html">Explore Stays</a> <span>/</span>
+      <span id="bc-hotel">Hotel Details</span>
+    </nav>
+
+    <div id="hotel-detail-root"></div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="assets/js/app.js"></script>
+  <script>
+    renderChrome("explore");
+    const id = new URLSearchParams(window.location.search).get("id") || "hunza-eagle";
+    const hotel = Store.getHotels().find(h => h.id === id) || Store.getHotels()[0];
+    document.getElementById("bc-hotel").textContent = hotel.name;
+
+    let selectedRoomIdx = 0;
+    const isSaved = Store.getSaved().includes(hotel.id);
+
+    function renderDetail() {
+      const root = document.getElementById("hotel-detail-root");
+      root.innerHTML = `
+        <div class="grid-2" style="align-items:start;">
+          <div>
+            <img src="${hotel.image}" alt="${hotel.name}" style="width:100%; border-radius:var(--radius); border:1px solid var(--border); height:340px; object-fit:cover;" />
+            <div class="card" style="margin-top:20px;">
+              <div class="card-body">
+                <h3>Verified Mountain Essentials</h3>
+                <p style="color:var(--text-muted);">${hotel.description}</p>
+                <div class="chips">
+                  ${hotel.amenities.map(a => `<span class="badge badge-green">✓ ${a}</span>`).join("")}
+                </div>
+                <div class="alert alert-info" style="margin-top:10px;">
+                  <strong>Road &amp; Altitude Advisory:</strong> Located at ${hotel.altitude}. Access status: <strong>${hotel.roadStatus}</strong>.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge badge-amber">★ ${hotel.rating} (${hotel.reviews} verified reviews)</span>
+                <button class="btn btn-secondary btn-sm" id="detail-save">${isSaved ? "♥ Saved" : "♡ Save Stay"}</button>
+              </div>
+              <h1>${hotel.name}</h1>
+              <p class="field-hint">${hotel.location}</p>
+
+              <h3 style="margin-top:10px;">Select Room Tier</h3>
+              <div style="display:grid; gap:10px;" id="room-options">
+                ${hotel.rooms.map((r, i) => `
+                  <label style="border:2px solid ${i === selectedRoomIdx ? 'var(--primary)' : 'var(--border)'}; background:${i === selectedRoomIdx ? 'var(--primary-light)' : 'var(--surface)'}; border-radius:var(--radius-sm); padding:12px; cursor:pointer; display:flex; justify-content:space-between; align-items:center;">
+                    <div>
+                      <input type="radio" name="roomTier" value="${i}" ${i === selectedRoomIdx ? 'checked' : ''} style="margin-right:8px;" />
+                      <strong>${r.tier}</strong>
+                      <div class="field-hint">${r.beds} • Max ${r.maxGuests} Guests</div>
+                    </div>
+                    <strong>${formatPKR(r.price)}/night</strong>
+                  </label>
+                `).join("")}
+              </div>
+
+              <button id="reserve-now-btn" class="btn btn-primary" style="margin-top:14px; width:100%;">
+                Continue to Dates &amp; Guest Info →
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.querySelectorAll("input[name='roomTier']").forEach(radio => {
+        radio.addEventListener("change", e => {
+          selectedRoomIdx = Number(e.target.value);
+          renderDetail();
+        });
+      });
+
+      document.getElementById("detail-save").addEventListener("click", e => {
+        const added = Store.toggleSaved(hotel.id);
+        e.target.textContent = added ? "♥ Saved" : "♡ Save Stay";
+        showToast(added ? "Hotel saved to Wishlist." : "Removed from Wishlist.");
+      });
+
+      document.getElementById("reserve-now-btn").addEventListener("click", () => {
+        const chosenRoom = hotel.rooms[selectedRoomIdx];
+        Store.setDraftBooking({
+          hotelId: hotel.id,
+          hotelName: hotel.name,
+          region: hotel.region,
+          roomTier: chosenRoom.tier,
+          nightlyRate: chosenRoom.price,
+          maxGuests: chosenRoom.maxGuests
+        });
+        window.location.href = "booking.html";
+      });
+    }
+    renderDetail();
+  </script>
+</body>
+</html>

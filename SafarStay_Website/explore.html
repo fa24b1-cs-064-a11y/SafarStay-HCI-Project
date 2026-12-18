@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore Northern Stays — SafarStay</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="container" style="padding:24px 20px 48px;">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a> <span>/</span> <span>Explore Stays</span>
+    </nav>
+
+    <div class="section-header">
+      <div>
+        <h1>Explore Verified Northern Stays</h1>
+        <p class="field-hint" id="result-count">Loading properties...</p>
+      </div>
+      <div style="display:flex; gap:10px; align-items:center;">
+        <label for="sort-select" style="font-weight:600; font-size:0.9rem;">Sort:</label>
+        <select id="sort-select" class="form-control" style="width:auto;">
+          <option value="rating">Highest Rated</option>
+          <option value="price-asc">Price: Low to High</option>
+          <option value="price-desc">Price: High to Low</option>
+        </select>
+      </div>
+    </div>
+
+    <div style="display:grid; grid-template-columns: 280px 1fr; gap:24px; align-items:start;">
+      <aside class="card" aria-label="Filter Stays">
+        <div class="card-body">
+          <h3>Filter Stays</h3>
+          <div class="form-group">
+            <label for="filter-q">Search Hotel or Valley</label>
+            <input id="filter-q" class="form-control" placeholder="e.g. Hunza, Lake, Pine..." />
+          </div>
+          <div class="form-group">
+            <label for="filter-region">Valley</label>
+            <select id="filter-region" class="form-control">
+              <option value="All">All Valleys</option>
+              <option value="Hunza">Hunza</option>
+              <option value="Skardu">Skardu</option>
+              <option value="Swat">Swat</option>
+              <option value="Naran">Naran</option>
+              <option value="Fairy Meadows">Fairy Meadows</option>
+              <option value="Chitral">Chitral</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="filter-price">Max Price / Night: <strong id="price-val">PKR 35,000</strong></label>
+            <input id="filter-price" type="range" min="8000" max="35000" step="500" value="35000" />
+          </div>
+          <div class="form-group">
+            <label>Essential Mountain Amenities</label>
+            <label style="font-weight:400;"><input type="checkbox" class="amen-cb" value="Heater" /> Room Heater</label>
+            <label style="font-weight:400;"><input type="checkbox" class="amen-cb" value="Solar Backup" /> 24/7 Solar Backup</label>
+            <label style="font-weight:400;"><input type="checkbox" class="amen-cb" value="Wi-Fi" /> High-Speed Wi-Fi</label>
+            <label style="font-weight:400;"><input type="checkbox" class="amen-cb" value="Mountain View" /> Mountain View</label>
+          </div>
+          <button type="button" id="clear-filters" class="btn btn-secondary btn-sm">Clear All Filters</button>
+        </div>
+      </aside>
+
+      <section>
+        <div class="grid-2" id="explore-grid"></div>
+        <div id="empty-state" class="card" style="display:none; text-align:center; padding:32px;">
+          <h3>No hotels match your current filters</h3>
+          <p class="field-hint" style="margin:8px 0 16px;">Try raising your budget slider or clearing amenity filters.</p>
+          <button type="button" id="empty-reset" class="btn btn-primary" style="margin:0 auto;">Reset Filters</button>
+        </div>
+      </section>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="assets/js/app.js"></script>
+  <script>
+    renderChrome("explore");
+    const params = new URLSearchParams(window.location.search);
+    const regionSelect = document.getElementById("filter-region");
+    const qInput = document.getElementById("filter-q");
+    const priceRange = document.getElementById("filter-price");
+    const priceVal = document.getElementById("price-val");
+    const sortSelect = document.getElementById("sort-select");
+
+    if (params.get("region")) regionSelect.value = params.get("region");
+
+    function renderList() {
+      const q = qInput.value.trim().toLowerCase();
+      const region = regionSelect.value;
+      const maxPrice = Number(priceRange.value);
+      priceVal.textContent = formatPKR(maxPrice);
+      const checkedAmenities = Array.from(document.querySelectorAll(".amen-cb:checked")).map(c => c.value);
+
+      let hotels = Store.getHotels().filter(h => {
+        if (!h.available) return false;
+        if (region !== "All" && h.region !== region) return false;
+        if (h.price > maxPrice) return false;
+        if (q && !(h.name.toLowerCase().includes(q) || h.location.toLowerCase().includes(q) || h.region.toLowerCase().includes(q))) return false;
+        if (checkedAmenities.some(a => !h.amenities.includes(a))) return false;
+        return true;
+      });
+
+      const sortBy = sortSelect.value;
+      if (sortBy === "price-asc") hotels.sort((a, b) => a.price - b.price);
+      else if (sortBy === "price-desc") hotels.sort((a, b) => b.price - a.price);
+      else hotels.sort((a, b) => b.rating - a.rating);
+
+      document.getElementById("result-count").textContent = `${hotels.length} verified stays available`;
+      const grid = document.getElementById("explore-grid");
+      const empty = document.getElementById("empty-state");
+
+      if (hotels.length === 0) {
+        grid.innerHTML = "";
+        empty.style.display = "block";
+        return;
+      }
+      empty.style.display = "none";
+      const saved = Store.getSaved();
+
+      grid.innerHTML = hotels.map(h => {
+        const isSaved = saved.includes(h.id);
+        return `
+          <article class="card">
+            <img class="hotel-img" src="${h.image}" alt="${h.name}" />
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <span class="badge badge-green">${h.region} • ${h.altitude}</span>
+                <button class="btn btn-secondary btn-sm save-btn" data-id="${h.id}" aria-label="Save ${h.name}">
+                  ${isSaved ? "♥ Saved" : "♡ Save"}
+                </button>
+              </div>
+              <h3>${h.name}</h3>
+              <p class="field-hint">${h.location} • ${h.roadStatus}</p>
+              <div class="chips">${h.amenities.slice(0, 3).map(a => `<span class="badge badge-amber">${a}</span>`).join("")}</div>
+              <div style="margin-top:auto; display:flex; justify-content:space-between; align-items:center; padding-top:10px;">
+                <div><strong>${formatPKR(h.price)}</strong> <span class="field-hint">/ night</span></div>
+                <a href="hotel-details.html?id=${h.id}" class="btn btn-primary btn-sm">Details &amp; Book</a>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".save-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const added = Store.toggleSaved(btn.dataset.id);
+          btn.textContent = added ? "♥ Saved" : "♡ Save";
+          showToast(added ? "Added to Saved Wishlist" : "Removed from Saved Wishlist");
+          renderChrome("explore");
+        });
+      });
+    }
+
+    function resetAll() {
+      qInput.value = "";
+      regionSelect.value = "All";
+      priceRange.value = 35000;
+      document.querySelectorAll(".amen-cb").forEach(c => (c.checked = false));
+      renderList();
+    }
+
+    [qInput, regionSelect, priceRange, sortSelect].forEach(el => el.addEventListener("input", renderList));
+    document.querySelectorAll(".amen-cb").forEach(el => el.addEventListener("change", renderList));
+    document.getElementById("clear-filters").addEventListener("click", resetAll);
+    document.getElementById("empty-reset").addEventListener("click", resetAll);
+    renderList();
+  </script>
+</body>
+</html>

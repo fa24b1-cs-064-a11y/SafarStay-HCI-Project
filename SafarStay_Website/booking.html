@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dates &amp; Guest Details — SafarStay</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="container" style="padding:24px 20px 48px;">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a> <span>/</span>
+      <a href="explore.html">Explore</a> <span>/</span>
+      <span>Booking Details</span>
+    </nav>
+
+    <div class="stepper" aria-label="Booking Progress">
+      <div class="step-item active"><span class="step-num"><span>1</span></span> Dates &amp; Guest Info</div>
+      <div class="step-item"><span class="step-num"><span>2</span></span> Payment &amp; Review</div>
+      <div class="step-item"><span class="step-num"><span>3</span></span> E-Receipt Confirmed</div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <form id="booking-form" class="card" novalidate>
+        <div class="card-body">
+          <h2>Guest &amp; Stay Information</h2>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="bk-checkin">Check-in Date</label>
+              <input type="date" id="bk-checkin" class="form-control" value="2026-12-20" required />
+            </div>
+            <div class="form-group">
+              <label for="bk-checkout">Check-out Date</label>
+              <input type="date" id="bk-checkout" class="form-control" value="2026-12-23" required />
+            </div>
+          </div>
+          <span class="field-error" id="err-dates"></span>
+
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="bk-name">Lead Guest Name</label>
+              <input id="bk-name" class="form-control" placeholder="e.g. Ali Hamza" required />
+              <span class="field-error" id="err-bk-name"></span>
+            </div>
+            <div class="form-group">
+              <label for="bk-phone">WhatsApp / Mobile (03XX-XXXXXXX)</label>
+              <input id="bk-phone" class="form-control" placeholder="0300-1234567" required />
+              <span class="field-error" id="err-bk-phone"></span>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="bk-guests">Number of Guests</label>
+            <select id="bk-guests" class="form-control">
+              <option value="1">1 Guest</option>
+              <option value="2" selected>2 Guests</option>
+              <option value="3">3 Guests</option>
+              <option value="4">4 Guests</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Optional Mountain Add-ons</label>
+            <label style="font-weight:400;"><input type="checkbox" class="addon-cb" value="3500" data-label="4x4 Jeep Transfer" /> 4x4 Jeep Pickup (+PKR 3,500)</label>
+            <label style="font-weight:400;"><input type="checkbox" class="addon-cb" value="1800" data-label="Traditional Breakfast" /> Traditional Hunza/Swat Breakfast (+PKR 1,800)</label>
+            <label style="font-weight:400;"><input type="checkbox" class="addon-cb" value="2500" data-label="Bonfire & BBQ" /> Evening Bonfire Setup (+PKR 2,500)</label>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="margin-top:8px;">Proceed to Payment Review →</button>
+        </div>
+      </form>
+
+      <aside class="card" id="summary-card"></aside>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="assets/js/app.js"></script>
+  <script>
+    renderChrome("explore");
+    const fallbackHotel = Store.getHotels()[0];
+    const draft = Store.getDraftBooking() || {
+      hotelId: fallbackHotel.id,
+      hotelName: fallbackHotel.name,
+      region: fallbackHotel.region,
+      roomTier: fallbackHotel.rooms[0].tier,
+      nightlyRate: fallbackHotel.rooms[0].price,
+      maxGuests: fallbackHotel.rooms[0].maxGuests
+    };
+    const user = Store.getUser();
+    if (user) document.getElementById("bk-name").value = user.name;
+
+    function calcSummary() {
+      const d1 = new Date(document.getElementById("bk-checkin").value);
+      const d2 = new Date(document.getElementById("bk-checkout").value);
+      const diff = Math.round((d2 - d1) / (1000 * 60 * 60 * 24));
+      const nights = diff > 0 ? diff : 0;
+      const addonTotal = Array.from(document.querySelectorAll(".addon-cb:checked")).reduce((s, c) => s + Number(c.value), 0);
+      const roomSub = nights * draft.nightlyRate;
+      const total = roomSub + addonTotal;
+
+      document.getElementById("summary-card").innerHTML = `
+        <div class="card-body">
+          <span class="badge badge-green">${draft.region}</span>
+          <h3>${draft.hotelName}</h3>
+          <p class="field-hint">Room: <strong>${draft.roomTier}</strong></p>
+          <hr style="border:none; border-top:1px solid var(--border); margin:6px 0;" />
+          <div style="display:flex; justify-content:space-between;"><span>${formatPKR(draft.nightlyRate)} × ${nights} nights</span><strong>${formatPKR(roomSub)}</strong></div>
+          <div style="display:flex; justify-content:space-between;"><span>Mountain Add-ons</span><strong>${formatPKR(addonTotal)}</strong></div>
+          <div style="display:flex; justify-content:space-between; font-size:1.15rem; padding-top:8px; border-top:1px solid var(--border);">
+            <strong>Total Payable</strong>
+            <strong style="color:var(--primary);">${formatPKR(total)}</strong>
+          </div>
+          <div class="alert alert-info" style="margin-top:8px;">Free cancellation up to 48 hours before check-in.</div>
+        </div>
+      `;
+      return { nights, addonTotal, total };
+    }
+
+    ["bk-checkin", "bk-checkout"].forEach(id => document.getElementById(id).addEventListener("change", calcSummary));
+    document.querySelectorAll(".addon-cb").forEach(cb => cb.addEventListener("change", calcSummary));
+    calcSummary();
+
+    document.getElementById("booking-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const { nights, total } = calcSummary();
+      const name = document.getElementById("bk-name").value.trim();
+      const phone = document.getElementById("bk-phone").value.trim();
+
+      let valid = true;
+      document.getElementById("err-dates").textContent = "";
+      document.getElementById("err-bk-name").textContent = "";
+      document.getElementById("err-bk-phone").textContent = "";
+
+      if (nights <= 0) { document.getElementById("err-dates").textContent = "Check-out date must be after check-in date."; valid = false; }
+      if (name.length < 2) { document.getElementById("err-bk-name").textContent = "Please enter lead guest name."; valid = false; }
+      if (!/^03\d{2}-?\d{7}$/.test(phone)) { document.getElementById("err-bk-phone").textContent = "Enter valid Pakistani mobile (03XX-XXXXXXX)."; valid = false; }
+      if (!valid) return;
+
+      Store.setDraftBooking({
+        ...draft,
+        checkIn: document.getElementById("bk-checkin").value,
+        checkOut: document.getElementById("bk-checkout").value,
+        nights,
+        guests: Number(document.getElementById("bk-guests").value),
+        guestName: name,
+        guestPhone: phone,
+        total
+      });
+      window.location.href = "checkout.html";
+    });
+  </script>
+</body>
+</html>

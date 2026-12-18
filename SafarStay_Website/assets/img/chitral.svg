@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky6" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#7c2d12"/>
+      <stop offset="55%" stop-color="#ea580c"/>
+      <stop offset="100%" stop-color="#fed7aa"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky6)"/>
+  <polygon points="0,395 240,165 480,395" fill="#431407"/>
+  <polygon points="320,395 580,140 800,395" fill="#7c2d12"/>
+  <polygon points="580,140 625,190 580,180 535,195" fill="#fff7ed"/>
+  <rect y="380" width="800" height="120" fill="#365314"/>
+  <rect x="290" y="290" width="230" height="95" rx="8" fill="#ffedd5" stroke="#431407" stroke-width="4"/>
+  <polygon points="275,292 405,228 535,292" fill="#9a3412"/>
+  <rect x="320" y="320" width="42" height="36" rx="4" fill="#fde047" stroke="#431407" stroke-width="2"/>
+  <rect x="385" y="325" width="40" height="60" rx="4" fill="#431407"/>
+  <rect x="448" y="320" width="42" height="36" rx="4" fill="#fde047" stroke="#431407" stroke-width="2"/>
+  <text x="40" y="60" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#ffffff">Chitral &amp; Kalash • Heritage Retreat</text>
+</svg>

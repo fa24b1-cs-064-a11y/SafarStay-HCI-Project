@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Account — SafarStay</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="container" style="max-width:520px; padding:42px 20px;">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a> <span>/</span> <span>Create Account</span>
+    </nav>
+    <div class="card">
+      <div class="card-body">
+        <h1>Create Your SafarStay Account</h1>
+        <p class="field-hint">Join as a Traveler to book mountain stays or as a Hotel Partner to list rooms.</p>
+
+        <form id="signup-form" novalidate>
+          <div class="form-group">
+            <label for="su-name">Full Name</label>
+            <input id="su-name" class="form-control" placeholder="e.g. Ayesha Khan" required />
+            <span class="field-error" id="su-err-name"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="su-email">Email Address</label>
+            <input id="su-email" type="email" class="form-control" placeholder="ayesha@example.com" required />
+            <span class="field-error" id="su-err-email"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="su-phone">Mobile Number (Pakistan)</label>
+            <input id="su-phone" class="form-control" placeholder="0300-1234567" required />
+            <span class="field-error" id="su-err-phone"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="su-role">I want to</label>
+            <select id="su-role" class="form-control">
+              <option value="Traveler">Book Hotels &amp; Trips (Traveler)</option>
+              <option value="Partner">List &amp; Manage My Hotel (SaaS Partner)</option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label for="su-pass">Create Password</label>
+            <input id="su-pass" type="password" class="form-control" placeholder="At least 6 characters" required />
+            <span class="field-hint" id="pass-strength">Strength: Enter password</span>
+            <span class="field-error" id="su-err-pass"></span>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:8px;">Create Account</button>
+        </form>
+        <p style="text-align:center; margin-top:12px; font-size:0.9rem;">
+          Already have an account? <a href="login.html"><strong>Sign In</strong></a>
+        </p>
+      </div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="assets/js/app.js"></script>
+  <script>
+    renderChrome("signup");
+    const passInput = document.getElementById("su-pass");
+    const strengthEl = document.getElementById("pass-strength");
+
+    passInput.addEventListener("input", () => {
+      const val = passInput.value;
+      if (val.length === 0) strengthEl.textContent = "Strength: Enter password";
+      else if (val.length < 6) strengthEl.textContent = "Strength: Weak (use 6+ chars)";
+      else if (/[A-Z]/.test(val) && /[0-9]/.test(val)) strengthEl.textContent = "Strength: Strong ✓";
+      else strengthEl.textContent = "Strength: Good (add a number/uppercase for strong)";
+    });
+
+    document.getElementById("signup-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("su-name").value.trim();
+      const email = document.getElementById("su-email").value.trim();
+      const phone = document.getElementById("su-phone").value.trim();
+      const role = document.getElementById("su-role").value;
+      const pass = passInput.value;
+
+      let valid = true;
+      ["su-err-name", "su-err-email", "su-err-phone", "su-err-pass"].forEach(id => (document.getElementById(id).textContent = ""));
+      if (name.length < 2) { document.getElementById("su-err-name").textContent = "Enter your full name."; valid = false; }
+      if (!email.includes("@")) { document.getElementById("su-err-email").textContent = "Enter a valid email."; valid = false; }
+      if (!/^03\d{2}-?\d{7}$/.test(phone)) { document.getElementById("su-err-phone").textContent = "Format: 03XX-XXXXXXX"; valid = false; }
+      if (pass.length < 6) { document.getElementById("su-err-pass").textContent = "Password must be 6+ characters."; valid = false; }
+
+      if (!valid) return;
+      Store.setUser({ name, email, phone, role });
+      showToast("Account created! Redirecting...");
+      setTimeout(() => (window.location.href = role === "Partner" ? "host-dashboard.html" : "explore.html"), 700);
+    });
+  </script>
+</body>
+</html>

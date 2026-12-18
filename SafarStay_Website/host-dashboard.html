@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SaaS Hotel Partner Dashboard — SafarStay</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="container" style="padding:24px 20px 48px;">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a> <span>/</span> <span>SaaS Host Dashboard</span>
+    </nav>
+
+    <div class="section-header">
+      <div>
+        <span class="badge badge-green">SaaS Cloud Portal</span>
+        <h1>Hotel Partner Inventory &amp; Revenue Dashboard</h1>
+        <p class="field-hint">Manage your mountain properties, toggle live availability, or publish a new listing.</p>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:24px;">
+      <div class="card"><div class="card-body"><span class="field-hint">Monthly SaaS Revenue</span><strong style="font-size:1.6rem; color:var(--primary);" id="kpi-rev">PKR 482,500</strong><span class="badge badge-green">+18% vs Nov</span></div></div>
+      <div class="card"><div class="card-body"><span class="field-hint">Active Properties</span><strong style="font-size:1.6rem;" id="kpi-count">6</strong><span class="badge badge-amber">Live on Explore</span></div></div>
+      <div class="card"><div class="card-body"><span class="field-hint">Avg. Occupancy Rate</span><strong style="font-size:1.6rem;">84%</strong><span class="badge badge-green">Winter Peak Ready</span></div></div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <div class="card-body">
+          <h2>Add New Property Listing</h2>
+          <p class="field-hint">New properties appear immediately on Explore Stays.</p>
+          <form id="add-hotel-form">
+            <div class="form-group">
+              <label for="nh-name">Hotel / Lodge Name</label>
+              <input id="nh-name" class="form-control" placeholder="e.g. Attabad Lake Panorama Suites" required />
+            </div>
+            <div class="grid-2">
+              <div class="form-group">
+                <label for="nh-region">Valley</label>
+                <select id="nh-region" class="form-control">
+                  <option value="Hunza">Hunza</option>
+                  <option value="Skardu">Skardu</option>
+                  <option value="Swat">Swat</option>
+                  <option value="Naran">Naran</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="nh-price">Base Price / Night (PKR)</label>
+                <input id="nh-price" type="number" class="form-control" value="18000" min="3000" required />
+              </div>
+            </div>
+            <div class="form-group">
+              <label for="nh-loc">Exact Location</label>
+              <input id="nh-loc" class="form-control" placeholder="e.g. Gojal, Upper Hunza" required />
+            </div>
+            <button type="submit" class="btn btn-primary" style="margin-top:8px;">Publish Property to SafarStay</button>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h2>Manage Live Room Availability</h2>
+          <div class="table-wrap" style="margin-top:8px;">
+            <table>
+              <thead>
+                <tr><th>Property</th><th>Rate</th><th>Status</th><th>Action</th></tr>
+              </thead>
+              <tbody id="host-table-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="assets/js/app.js"></script>
+  <script>
+    renderChrome("host-dashboard");
+    const regionImg = {
+      Hunza: "assets/img/hunza.svg",
+      Skardu: "assets/img/skardu.svg",
+      Swat: "assets/img/swat.svg",
+      Naran: "assets/img/naran.svg"
+    };
+
+    function renderHostTable() {
+      const hotels = Store.getHotels();
+      document.getElementById("kpi-count").textContent = hotels.filter(h => h.available).length + " / " + hotels.length;
+      document.getElementById("host-table-body").innerHTML = hotels.map(h => `
+        <tr>
+          <td><strong>${h.name}</strong><div class="field-hint">${h.region}</div></td>
+          <td>${formatPKR(h.price)}</td>
+          <td><span class="badge ${h.available ? 'badge-green' : 'badge-red'}">${h.available ? 'Live' : 'Paused'}</span></td>
+          <td><button class="btn btn-secondary btn-sm toggle-avail" data-id="${h.id}">${h.available ? 'Pause' : 'Activate'}</button></td>
+        </tr>
+      `).join("");
+
+      document.querySelectorAll(".toggle-avail").forEach(btn => {
+        btn.addEventListener("click", () => {
+          Store.toggleHotelAvailability(btn.dataset.id);
+          showToast("Room availability updated.");
+          renderHostTable();
+        });
+      });
+    }
+
+    document.getElementById("add-hotel-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const name = document.getElementById("nh-name").value.trim();
+      const region = document.getElementById("nh-region").value;
+      const price = Number(document.getElementById("nh-price").value);
+      const loc = document.getElementById("nh-loc").value.trim();
+      if (!name || !loc) return;
+
+      Store.addCustomHotel({
+        id: "custom-" + Date.now(),
+        name,
+        region,
+        location: loc,
+        altitude: "2,450m",
+        price,
+        rating: 4.8,
+        reviews: 12,
+        image: regionImg[region] || "assets/img/hunza.svg",
+        amenities: ["Heater", "Solar Backup", "Wi-Fi", "Halal Kitchen"],
+        roadStatus: "Open",
+        description: "Newly listed SaaS partner property verified by SafarStay.",
+        rooms: [
+          { tier: "Standard Valley Room", price, beds: "1 Queen Bed", maxGuests: 2 },
+          { tier: "Deluxe Mountain Suite", price: price + 5000, beds: "1 King Bed", maxGuests: 4 }
+        ],
+        available: true
+      });
+      e.target.reset();
+      showToast("New property published live!");
+      renderHostTable();
+    });
+
+    renderHostTable();
+  </script>
+</body>
+</html>

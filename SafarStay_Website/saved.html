@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Saved &amp; Compare Stays — SafarStay</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="container" style="padding:24px 20px 48px;">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a> <span>/</span> <span>Saved &amp; Compare</span>
+    </nav>
+
+    <div class="section-header">
+      <div>
+        <h1>Saved Hotels &amp; Side-by-Side Compare</h1>
+        <p class="field-hint">Compare altitude, heating, solar backup, and PKR rates before reserving.</p>
+      </div>
+      <a href="explore.html" class="btn btn-secondary btn-sm">Add More Stays</a>
+    </div>
+
+    <div class="grid-3" id="saved-cards"></div>
+
+    <h2 style="margin:32px 0 14px;">Comparison Matrix</h2>
+    <div class="table-wrap" id="compare-table-wrap"></div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="assets/js/app.js"></script>
+  <script>
+    renderChrome("saved");
+    function renderSaved() {
+      const ids = Store.getSaved();
+      const hotels = Store.getHotels().filter(h => ids.includes(h.id));
+      const grid = document.getElementById("saved-cards");
+      const tableWrap = document.getElementById("compare-table-wrap");
+
+      if (hotels.length === 0) {
+        grid.innerHTML = `<div class="card"><div class="card-body"><h3>Your wishlist is empty</h3><p class="field-hint">Tap Save on any hotel in Explore Stays to compare options here.</p><a href="explore.html" class="btn btn-primary btn-sm">Browse Stays</a></div></div>`;
+        tableWrap.innerHTML = `<p style="padding:16px;" class="field-hint">Save at least 1 hotel to view the comparison matrix.</p>`;
+        return;
+      }
+
+      grid.innerHTML = hotels.map(h => `
+        <article class="card">
+          <img class="hotel-img" src="${h.image}" alt="${h.name}" />
+          <div class="card-body">
+            <span class="badge badge-green">${h.region} • ${h.altitude}</span>
+            <h3>${h.name}</h3>
+            <strong>${formatPKR(h.price)} / night</strong>
+            <div style="display:flex; gap:8px; margin-top:auto;">
+              <a href="hotel-details.html?id=${h.id}" class="btn btn-primary btn-sm">Book</a>
+              <button class="btn btn-secondary btn-sm remove-save" data-id="${h.id}">Remove</button>
+            </div>
+          </div>
+        </article>
+      `).join("");
+
+      tableWrap.innerHTML = `
+        <table>
+          <thead>
+            <tr>
+              <th>Property</th>
+              <th>Valley &amp; Altitude</th>
+              <th>Nightly Rate</th>
+              <th>Rating</th>
+              <th>Solar Backup</th>
+              <th>Road Access</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${hotels.map(h => `
+              <tr>
+                <td><strong>${h.name}</strong></td>
+                <td>${h.region} (${h.altitude})</td>
+                <td>${formatPKR(h.price)}</td>
+                <td>★ ${h.rating}</td>
+                <td>${h.amenities.includes("Solar Backup") ? "Yes (24/7)" : "Standard Grid"}</td>
+                <td>${h.roadStatus}</td>
+              </tr>
+            `).join("")}
+          </tbody>
+        </table>
+      `;
+
+      document.querySelectorAll(".remove-save").forEach(btn => {
+        btn.addEventListener("click", () => {
+          Store.toggleSaved(btn.dataset.id);
+          showToast("Removed from saved list.");
+          renderChrome("saved");
+          renderSaved();
+        });
+      });
+    }
+    renderSaved();
+  </script>
+</body>
+</html>

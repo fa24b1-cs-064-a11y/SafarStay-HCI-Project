@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sign In — SafarStay</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="container" style="max-width:480px; padding:42px 20px;">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a> <span>/</span> <span>Sign In</span>
+    </nav>
+    <div class="card">
+      <div class="card-body">
+        <h1>Welcome Back</h1>
+        <p class="field-hint">Sign in to manage bookings, saved stays, or your hotel SaaS dashboard.</p>
+
+        <div style="display:flex; gap:8px; flex-wrap:wrap; margin:8px 0;">
+          <button type="button" class="btn btn-secondary btn-sm" id="demo-tourist">Fill Demo Tourist</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="demo-host">Fill Demo Hotel Partner</button>
+        </div>
+
+        <form id="login-form" novalidate>
+          <div class="form-group">
+            <label for="login-email">Email Address</label>
+            <input id="login-email" type="email" class="form-control" placeholder="e.g. ali.hamza@student.edu.pk" required />
+            <span class="field-error" id="err-email"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="login-pass">Password</label>
+            <div style="display:flex; gap:8px;">
+              <input id="login-pass" type="password" class="form-control" placeholder="Minimum 6 characters" required />
+              <button type="button" class="btn btn-secondary btn-sm" id="toggle-pass">Show</button>
+            </div>
+            <span class="field-error" id="err-pass"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="login-role">Account Mode</label>
+            <select id="login-role" class="form-control">
+              <option value="Traveler">Traveler / Tourist</option>
+              <option value="Partner">Hotel Partner (SaaS)</option>
+            </select>
+          </div>
+
+          <button type="submit" class="btn btn-primary" style="width:100%; margin-top:10px;">Sign In to SafarStay</button>
+        </form>
+
+        <p style="text-align:center; margin-top:12px; font-size:0.9rem;">
+          New to SafarStay? <a href="signup.html"><strong>Create a free account</strong></a>
+        </p>
+      </div>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="assets/js/app.js"></script>
+  <script>
+    renderChrome("login");
+    const emailEl = document.getElementById("login-email");
+    const passEl = document.getElementById("login-pass");
+    const roleEl = document.getElementById("login-role");
+
+    document.getElementById("toggle-pass").addEventListener("click", e => {
+      const isPass = passEl.type === "password";
+      passEl.type = isPass ? "text" : "password";
+      e.target.textContent = isPass ? "Hide" : "Show";
+    });
+
+    document.getElementById("demo-tourist").addEventListener("click", () => {
+      emailEl.value = "ali.hamza@safarstay.pk";
+      passEl.value = "Hunza2026!";
+      roleEl.value = "Traveler";
+      showToast("Demo tourist credentials filled.");
+    });
+
+    document.getElementById("demo-host").addEventListener("click", () => {
+      emailEl.value = "karim.host@safarstay.pk";
+      passEl.value = "Partner2026!";
+      roleEl.value = "Partner";
+      showToast("Demo hotel partner credentials filled.");
+    });
+
+    document.getElementById("login-form").addEventListener("submit", e => {
+      e.preventDefault();
+      let ok = true;
+      document.getElementById("err-email").textContent = "";
+      document.getElementById("err-pass").textContent = "";
+      emailEl.classList.remove("is-invalid");
+      passEl.classList.remove("is-invalid");
+
+      if (!emailEl.value.includes("@") || !emailEl.value.includes(".")) {
+        document.getElementById("err-email").textContent = "Please enter a valid email address.";
+        emailEl.classList.add("is-invalid");
+        ok = false;
+      }
+      if (passEl.value.trim().length < 6) {
+        document.getElementById("err-pass").textContent = "Password must be at least 6 characters.";
+        passEl.classList.add("is-invalid");
+        ok = false;
+      }
+      if (!ok) return;
+
+      const name = emailEl.value.split("@")[0].replace(".", " ");
+      Store.setUser({ name: name.charAt(0).toUpperCase() + name.slice(1), email: emailEl.value, role: roleEl.value });
+      showToast("Signed in successfully!");
+      const next = new URLSearchParams(window.location.search).get("next");
+      setTimeout(() => {
+        window.location.href = next || (roleEl.value === "Partner" ? "host-dashboard.html" : "explore.html");
+      }, 600);
+    });
+  </script>
+</body>
+</html>

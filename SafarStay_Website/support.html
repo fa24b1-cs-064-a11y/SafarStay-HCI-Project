@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Road Alerts, Support &amp; Accessibility — SafarStay</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="container" style="padding:24px 20px 48px;">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a> <span>/</span> <span>Support &amp; Accessibility</span>
+    </nav>
+
+    <h1>Northern Travel Advisory &amp; Accessibility</h1>
+    <p class="field-hint" style="margin-bottom:24px;">Live route statuses, inclusive display settings, and 24/7 traveler helpdesk.</p>
+
+    <div class="grid-3" style="margin-bottom:28px;">
+      <div class="card"><div class="card-body"><span class="badge badge-green">Open</span><h3>Karakoram Highway (KKH)</h3><p class="field-hint">Clear from Islamabad to Hunza &amp; Sust. Normal sedan &amp; coaster access.</p></div></div>
+      <div class="card"><div class="card-body"><span class="badge badge-amber">Winter Advisory</span><h3>Naran / Babusar Pass</h3><p class="field-hint">Snow chains advised past Naran town. Check hotel heating before travel.</p></div></div>
+      <div class="card"><div class="card-body"><span class="badge badge-green">Normal</span><h3>Swat Motorway &amp; Kalam</h3><p class="field-hint">M-16 open. Kalam valley accessible with standard vehicles.</p></div></div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <div class="card-body">
+          <h2>HCI Accessibility Preferences</h2>
+          <p class="field-hint">Settings persist across all SafarStay pages.</p>
+          <div style="display:flex; gap:12px; flex-wrap:wrap; margin-top:8px;">
+            <button type="button" id="toggle-contrast" class="btn btn-secondary">Toggle High-Contrast Mode</button>
+            <button type="button" id="toggle-font" class="btn btn-secondary">Toggle Large Readable Text</button>
+          </div>
+          <hr style="border:none; border-top:1px solid var(--border); margin:16px 0;" />
+          <h3>Quick Traveler FAQs</h3>
+          <details style="margin-bottom:8px;"><summary style="font-weight:600; cursor:pointer;">Do hotels have electricity backup during load-shedding?</summary><p class="field-hint" style="margin-top:4px;">Yes! Look for the "Solar Backup" badge on every hotel card and comparison table.</p></details>
+          <details><summary style="font-weight:600; cursor:pointer;">Can I pay at the hotel reception?</summary><p class="field-hint" style="margin-top:4px;">Yes, select "Pay at Hotel" on the Checkout page to reserve without advance charges.</p></details>
+        </div>
+      </div>
+
+      <form id="support-form" class="card">
+        <div class="card-body">
+          <h2>Contact 24/7 Mountain Helpdesk</h2>
+          <div class="form-group">
+            <label for="sup-booking">Booking ID (Optional)</label>
+            <input id="sup-booking" class="form-control" placeholder="e.g. SS-PK-4821" />
+          </div>
+          <div class="form-group">
+            <label for="sup-topic">Issue Category</label>
+            <select id="sup-topic" class="form-control">
+              <option>Date Modification / Reschedule</option>
+              <option>4x4 Jeep Transfer Request</option>
+              <option>Payment / Refund Inquiry</option>
+              <option>Road Weather Assistance</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="sup-msg">Message</label>
+            <textarea id="sup-msg" rows="3" class="form-control" placeholder="Describe how we can help..." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary">Submit Support Ticket</button>
+          <div id="ticket-result" style="margin-top:10px;"></div>
+        </div>
+      </form>
+    </div>
+  </main>
+  <div id="footer-root"></div>
+  <script src="assets/js/app.js"></script>
+  <script>
+    renderChrome("support");
+    document.getElementById("toggle-contrast").addEventListener("click", () => {
+      const next = localStorage.getItem("ss_high_contrast") === "1" ? "0" : "1";
+      localStorage.setItem("ss_high_contrast", next);
+      document.body.classList.toggle("high-contrast", next === "1");
+      showToast(next === "1" ? "High-Contrast Mode Enabled" : "Standard Theme Restored");
+    });
+
+    document.getElementById("toggle-font").addEventListener("click", () => {
+      const next = localStorage.getItem("ss_large_text") === "1" ? "0" : "1";
+      localStorage.setItem("ss_large_text", next);
+      document.body.classList.toggle("large-text", next === "1");
+      showToast(next === "1" ? "Large Text Enabled" : "Default Text Size Restored");
+    });
+
+    document.getElementById("support-form").addEventListener("submit", e => {
+      e.preventDefault();
+      const ticketId = "TKT-" + Math.floor(10000 + Math.random() * 90000);
+      document.getElementById("ticket-result").innerHTML = `<div class="alert alert-info">Ticket <strong>${ticketId}</strong> created! Our Gilgit-Baltistan desk will reply within 15 minutes.</div>`;
+      showToast(`Support ticket ${ticketId} submitted.`);
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>

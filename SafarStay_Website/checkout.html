@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Checkout &amp; Payment — SafarStay</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="container" style="padding:24px 20px 48px;">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a> <span>/</span>
+      <a href="booking.html">Booking Details</a> <span>/</span>
+      <span>Checkout</span>
+    </nav>
+
+    <div class="stepper" aria-label="Booking Progress">
+      <div class="step-item done"><span class="step-num"><span>✓</span></span> Dates &amp; Guest Info</div>
+      <div class="step-item active"><span class="step-num"><span>2</span></span> Payment &amp; Review</div>
+      <div class="step-item"><span class="step-num"><span>3</span></span> E-Receipt Confirmed</div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div class="card">
+        <div class="card-body">
+          <h2>Select Payment Method</h2>
+          <div class="chips" id="pay-tabs" style="margin-bottom:10px;">
+            <button type="button" class="chip active" data-method="JazzCash">JazzCash</button>
+            <button type="button" class="chip" data-method="Easypaisa">Easypaisa</button>
+            <button type="button" class="chip" data-method="Debit Card">Debit / Credit Card</button>
+            <button type="button" class="chip" data-method="Pay at Hotel">Pay at Hotel</button>
+          </div>
+
+          <div id="pay-fields" class="form-group">
+            <label for="pay-account">JazzCash Mobile Account</label>
+            <input id="pay-account" class="form-control" placeholder="03XX-XXXXXXX" value="0300-1234567" />
+            <span class="field-error" id="err-pay"></span>
+          </div>
+
+          <div style="display:flex; gap:8px; align-items:end; margin-top:8px;">
+            <div class="form-group" style="flex:1;">
+              <label for="promo-input">Promo Code (Try <strong>NORTH10</strong>)</label>
+              <input id="promo-input" class="form-control" placeholder="Enter promo code" />
+            </div>
+            <button type="button" id="apply-promo" class="btn btn-secondary">Apply</button>
+          </div>
+          <span class="field-hint" id="promo-msg"></span>
+
+          <button type="button" id="open-confirm-modal" class="btn btn-primary" style="margin-top:14px;">
+            Confirm &amp; Complete Booking
+          </button>
+        </div>
+      </div>
+
+      <aside class="card" id="checkout-summary"></aside>
+    </div>
+  </main>
+
+  <div class="modal-backdrop" id="confirm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <h2 id="modal-title">Confirm Reservation?</h2>
+      <p class="field-hint" style="margin:10px 0 18px;" id="modal-desc"></p>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button type="button" class="btn btn-secondary" id="modal-cancel">Go Back</button>
+        <button type="button" class="btn btn-primary" id="modal-confirm">Yes, Confirm Booking</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-root"></div>
+  <script src="assets/js/app.js"></script>
+  <script>
+    renderChrome("explore");
+    const draft = Store.getDraftBooking() || {
+      hotelId: "hunza-eagle",
+      hotelName: "Eagle's Nest View Resort",
+      region: "Hunza",
+      roomTier: "Deluxe Rakaposhi Balcony",
+      checkIn: "2026-12-20",
+      checkOut: "2026-12-23",
+      nights: 3,
+      guests: 2,
+      guestName: "Ali Hamza",
+      total: 67500
+    };
+
+    let selectedMethod = "JazzCash";
+    let discount = 0;
+
+    function renderSummary() {
+      const finalTotal = Math.max(0, draft.total - discount);
+      document.getElementById("checkout-summary").innerHTML = `
+        <div class="card-body">
+          <h3>Final Order Summary</h3>
+          <p><strong>${draft.hotelName}</strong> (${draft.region})</p>
+          <p class="field-hint">${draft.roomTier} • ${draft.nights} Nights • ${draft.guests} Guests</p>
+          <p class="field-hint">Check-in: ${draft.checkIn} | Check-out: ${draft.checkOut}</p>
+          <hr style="border:none; border-top:1px solid var(--border); margin:8px 0;" />
+          <div style="display:flex; justify-content:space-between;"><span>Subtotal</span><strong>${formatPKR(draft.total)}</strong></div>
+          <div style="display:flex; justify-content:space-between; color:var(--success);"><span>Promo Discount</span><strong>- ${formatPKR(discount)}</strong></div>
+          <div style="display:flex; justify-content:space-between; font-size:1.2rem; padding-top:8px; border-top:1px solid var(--border);">
+            <strong>Net Payable</strong>
+            <strong style="color:var(--primary);">${formatPKR(finalTotal)}</strong>
+          </div>
+        </div>
+      `;
+      return finalTotal;
+    }
+    renderSummary();
+
+    document.querySelectorAll("#pay-tabs .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#pay-tabs .chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        selectedMethod = btn.dataset.method;
+        const box = document.getElementById("pay-fields");
+        if (selectedMethod === "Pay at Hotel") {
+          box.innerHTML = `<div class="alert alert-warn">No advance charge. Present your Booking ID &amp; CNIC at reception.</div>`;
+        } else if (selectedMethod === "Debit Card") {
+          box.innerHTML = `<label for="pay-account">Card Number (Demo)</label><input id="pay-account" class="form-control" value="4242-••••-••••-4242" /><span class="field-error" id="err-pay"></span>`;
+        } else {
+          box.innerHTML = `<label for="pay-account">${selectedMethod} Account Number</label><input id="pay-account" class="form-control" value="0300-1234567" /><span class="field-error" id="err-pay"></span>`;
+        }
+      });
+    });
+
+    document.getElementById("apply-promo").addEventListener("click", () => {
+      const code = document.getElementById("promo-input").value.trim().toUpperCase();
+      const msg = document.getElementById("promo-msg");
+      if (code === "NORTH10") {
+        discount = Math.round(draft.total * 0.1);
+        msg.textContent = "NORTH10 applied: 10% winter tourism discount!";
+        msg.style.color = "var(--success)";
+        showToast("10% discount applied!");
+      } else {
+        discount = 0;
+        msg.textContent = "Invalid code. Try NORTH10.";
+        msg.style.color = "var(--danger)";
+      }
+      renderSummary();
+    });
+
+    const modal = document.getElementById("confirm-modal");
+    document.getElementById("open-confirm-modal").addEventListener("click", () => {
+      const acc = document.getElementById("pay-account");
+      if (acc && acc.value.trim().length < 5) {
+        document.getElementById("err-pay").textContent = "Please enter valid payment account details.";
+        return;
+      }
+      const net = renderSummary();
+      document.getElementById("modal-desc").textContent = `You are booking ${draft.hotelName} (${draft.nights} nights) for ${formatPKR(net)} via ${selectedMethod}.`;
+      modal.classList.add("open");
+    });
+
+    document.getElementById("modal-cancel").addEventListener("click", () => modal.classList.remove("open"));
+    document.getElementById("modal-confirm").addEventListener("click", () => {
+      const net = renderSummary();
+      const bookingId = "SS-PK-" + Math.floor(1000 + Math.random() * 9000);
+      const record = {
+        bookingId,
+        hotelId: draft.hotelId,
+        hotelName: draft.hotelName,
+        region: draft.region,
+        roomTier: draft.roomTier,
+        checkIn: draft.checkIn,
+        checkOut: draft.checkOut,
+        nights: draft.nights,
+        guests: draft.guests,
+        total: net,
+        paymentMethod: selectedMethod,
+        status: "Upcoming",
+        guestName: draft.guestName || "Ali Hamza"
+      };
+      Store.addBooking(record);
+      localStorage.setItem("ss_last_booking", JSON.stringify(record));
+      window.location.href = "confirmation.html";
+    });
+  </script>
+</body>
+</html>

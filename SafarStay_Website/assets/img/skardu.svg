@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 500">
+  <defs>
+    <linearGradient id="sky2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="65%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#bae6fd"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="500" fill="url(#sky2)"/>
+  <circle cx="140" cy="95" r="38" fill="#fef9c3"/>
+  <polygon points="40,360 220,140 420,360" fill="#475569"/>
+  <polygon points="220,140 275,210 215,195 170,215" fill="#f8fafc"/>
+  <polygon points="320,360 560,115 790,360" fill="#334155"/>
+  <polygon points="560,115 625,195 565,180 510,200" fill="#ffffff"/>
+  <rect y="355" width="800" height="145" fill="#0284c7"/>
+  <ellipse cx="400" cy="425" rx="340" ry="22" fill="#38bdf8" opacity="0.45"/>
+  <rect x="460" y="295" width="230" height="80" rx="8" fill="#ffffff" stroke="#0f172a" stroke-width="3"/>
+  <polygon points="445,298 575,235 705,298" fill="#0f766e"/>
+  <rect x="485" y="320" width="42" height="32" rx="4" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+  <rect x="555" y="320" width="42" height="55" rx="4" fill="#92400e"/>
+  <rect x="622" y="320" width="42" height="32" rx="4" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+  <text x="40" y="60" font-family="Segoe UI, sans-serif" font-size="26" font-weight="700" fill="#ffffff" opacity="0.95">Skardu • Shangrila &amp; Upper Kachura</text>
+</svg>

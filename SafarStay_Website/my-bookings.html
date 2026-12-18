@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Bookings — SafarStay</title>
+  <link rel="stylesheet" href="assets/css/styles.css" />
+</head>
+<body>
+  <div id="navbar-root"></div>
+  <main class="container" style="padding:24px 20px 48px;">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a> <span>/</span> <span>My Bookings</span>
+    </nav>
+
+    <div class="section-header">
+      <div>
+        <h1>My Northern Trips &amp; Bookings</h1>
+        <p class="field-hint">View digital E-Receipts or safely cancel upcoming trips.</p>
+      </div>
+      <a href="explore.html" class="btn btn-primary btn-sm">+ Book Another Stay</a>
+    </div>
+
+    <div class="chips" id="booking-tabs" style="margin-bottom:20px;">
+      <button class="chip active" data-tab="All">All</button>
+      <button class="chip" data-tab="Upcoming">Upcoming</button>
+      <button class="chip" data-tab="Completed">Completed</button>
+      <button class="chip" data-tab="Cancelled">Cancelled</button>
+    </div>
+
+    <div class="grid-2" id="bookings-list"></div>
+  </main>
+
+  <div class="modal-backdrop" id="cancel-modal" role="dialog" aria-modal="true">
+    <div class="modal">
+      <h2>Cancel This Reservation?</h2>
+      <p class="field-hint" id="cancel-msg" style="margin:10px 0 18px;"></p>
+      <div style="display:flex; gap:10px; justify-content:flex-end;">
+        <button class="btn btn-secondary" id="keep-btn">Keep Booking</button>
+        <button class="btn btn-danger" id="confirm-cancel-btn">Yes, Cancel Trip</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="footer-root"></div>
+  <script src="assets/js/app.js"></script>
+  <script>
+    renderChrome("my-bookings");
+    let activeTab = "All";
+    let pendingCancelId = null;
+
+    function renderBookings() {
+      const list = Store.getBookings().filter(b => activeTab === "All" || b.status === activeTab);
+      const host = document.getElementById("bookings-list");
+      if (list.length === 0) {
+        host.innerHTML = `<div class="card"><div class="card-body"><h3>No ${activeTab.toLowerCase()} trips found</h3><p class="field-hint">Explore hotels in Hunza, Skardu, or Swat to plan your next trip.</p></div></div>`;
+        return;
+      }
+      host.innerHTML = list.map(b => {
+        const badgeClass = b.status === "Upcoming" ? "badge-green" : b.status === "Completed" ? "badge-amber" : "badge-red";
+        return `
+          <article class="card">
+            <div class="card-body">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <strong>${b.bookingId}</strong>
+                <span class="badge ${badgeClass}">${b.status}</span>
+              </div>
+              <h3>${b.hotelName}</h3>
+              <p class="field-hint">${b.region} • ${b.roomTier}</p>
+              <p style="font-size:0.92rem;">Dates: <strong>${b.checkIn}</strong> → <strong>${b.checkOut}</strong> (${b.nights} nights)</p>
+              <p style="font-size:0.92rem;">Paid via ${b.paymentMethod}: <strong>${formatPKR(b.total)}</strong></p>
+              <div style="display:flex; gap:10px; margin-top:8px;">
+                <button class="btn btn-secondary btn-sm receipt-btn" data-id="${b.bookingId}">View E-Receipt</button>
+                ${b.status === "Upcoming" ? `<button class="btn btn-danger btn-sm cancel-btn" data-id="${b.bookingId}" data-name="${b.hotelName}">Cancel Trip</button>` : ""}
+              </div>
+            </div>
+          </article>
+        `;
+      }).join("");
+
+      document.querySelectorAll(".receipt-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const b = Store.getBookings().find(x => x.bookingId === btn.dataset.id);
+          localStorage.setItem("ss_last_booking", JSON.stringify(b));
+          window.location.href = "confirmation.html";
+        });
+      });
+
+      document.querySelectorAll(".cancel-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          pendingCancelId = btn.dataset.id;
+          document.getElementById("cancel-msg").textContent = `Are you sure you want to cancel booking ${pendingCancelId} at ${btn.dataset.name}?`;
+          document.getElementById("cancel-modal").classList.add("open");
+        });
+      });
+    }
+
+    document.querySelectorAll("#booking-tabs .chip").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#booking-tabs .chip").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeTab = btn.dataset.tab;
+        renderBookings();
+      });
+    });
+
+    document.getElementById("keep-btn").addEventListener("click", () => document.getElementById("cancel-modal").classList.remove("open"));
+    document.getElementById("confirm-cancel-btn").addEventListener("click", () => {
+      if (pendingCancelId) {
+        Store.cancelBooking(pendingCancelId);
+        document.getElementById("cancel-modal").classList.remove("open");
+        showToast(`Booking ${pendingCancelId} cancelled.`);
+        renderBookings();
+      }
+    });
+    renderBookings();
+  </script>
+</body>
+</html>
